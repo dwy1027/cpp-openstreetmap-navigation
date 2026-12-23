@@ -1,7 +1,46 @@
-__pycache__/
-*.pyc
+# Visual Studio / MSVC
 .vs/
-Debug/
-Release/
-bin/ttorrent
 *.user
+*.userosscache
+*.suo
+*.sln.docstates
+*.VC.db
+*.VC.opendb
+ipch/
+*.aps
+*.ncb
+*.opendb
+*.opensdf
+*.sdf
+*.cachefile
+
+# Build outputs
+[Dd]ebug/
+[Rr]elease/
+x64/
+x86/
+[Ww]in32/
+[Bb]in/
+[Oo]bj/
+*.obj
+*.o
+*.dll
+*.exe
+*.lib
+*.exp
+*.pdb
+*.ilk
+*.idb
+*.ipdb
+*.iobj
+*.log
+*.tlog
+*.lastbuildstate
+*.recipe
+
+# Runtime log written by Util::escriuEnMonitor
+Log.txt
+
+# OS
+.DS_Store
+Thumbs.db

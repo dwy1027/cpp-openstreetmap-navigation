@@ -8,8 +8,7 @@ MapaRender::MapaRender() {
 
     this->m_xml4osm_util = new XML4OSMUtil();
     
-    // TODO: Cal que instancieu m_mapaBase amb la vostra MapaSolucio
-     this->m_mapaBase = new MapaSolucio();
+    this->m_mapaBase = new MapaSolucio();
 }
 
 // DO NOT TOUCH THIS
@@ -83,7 +82,7 @@ void MapaRender::construeixOSM(const std::string& path_map) {
             m_mapaBase->parsejaXmlElements(result);
         }
     }
-    else {//Aquest missatge sortir?quan encara no has fet la part del projecte que carrega el mapa
+    else {//Aquest missatge sortirà quan encara no has fet la part del projecte que carrega el mapa
         Util::escriuEnMonitor("No has instanciat correctament MapaBase!");
     }
 }

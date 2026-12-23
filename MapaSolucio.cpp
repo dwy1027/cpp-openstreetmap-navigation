@@ -1,7 +1,23 @@
 #include "pch.h"
 #include "MapaSolucio.h"
 
-using namespace std; 
+using namespace std;
+
+MapaSolucio::~MapaSolucio() {
+	clearOwnedData();
+}
+
+void MapaSolucio::clearOwnedData() {
+	for (vector<CamiBase*>::iterator it = m_camins.begin(); it != m_camins.end(); it++) {
+		delete *it;
+	}
+	m_camins.clear();
+
+	for (vector<PuntDeInteresBase*>::iterator it = m_pdis.begin(); it != m_pdis.end(); it++) {
+		delete *it;
+	}
+	m_pdis.clear();
+}
 
 void MapaSolucio::getPdis(std::vector<PuntDeInteresBase*>& pdis) {
 	for (vector<PuntDeInteresBase*>::iterator it = m_pdis.begin(); it != m_pdis.end(); it++) {
@@ -10,7 +26,7 @@ void MapaSolucio::getPdis(std::vector<PuntDeInteresBase*>& pdis) {
 }
 
 void MapaSolucio::getCamins(std::vector<CamiBase*>& camins) {
-	//´òÓ¡Í¼ĞÎimprimir grafo
+	//æ‰“å°å›¾å½¢imprimir grafo
 	
 	for (vector<CamiBase*>::iterator it = m_camins.begin(); it != m_camins.end(); it++) {
 		camins.push_back(*it);
@@ -18,17 +34,12 @@ void MapaSolucio::getCamins(std::vector<CamiBase*>& camins) {
 }
 
 void MapaSolucio::parsejaXmlElements(std::vector<XmlElement>& xmlElements) {
-	if (!m_camins.empty()) {
-		m_camins.clear();
-	}
-	if (!m_pdis.empty()) {
-		m_pdis.clear();
-	}
+	clearOwnedData();
 	vector<pair<string, Coordinate>> refs;
 	for (vector<XmlElement>::iterator it = xmlElements.begin(); it != xmlElements.end(); it++) {
 		double lat = 0, lon = 0;
 		if ((*it).id_element == "node") {
-			//Çø·Ö½ÚµãÊÇ²ÍÌü»¹ÊÇÉÌµê
+			//åŒºåˆ†èŠ‚ç‚¹æ˜¯é¤å…è¿˜æ˜¯å•†åº—
 			int type = 0;
 			for (int i = 0; i < (*it).fills.size(); i++) {
 				if ((*it).fills[i].first == "tag") {
@@ -53,8 +64,8 @@ void MapaSolucio::parsejaXmlElements(std::vector<XmlElement>& xmlElements) {
 				string wheelchair;
 				string amenity;
 				for (int i = 0; i < (*it).atributs.size(); i++) {
-					// ÎÒÃÇµü´úÖ±µ½ÕÒµ½ÎÒÃÇĞèÒªµÄÊôĞÔ
-					// ÊÇÔÚ½ÚµãÇé¿öÏÂ£¬±£´æ×ø±êµ½pdis
+					// æˆ‘ä»¬è¿­ä»£ç›´åˆ°æ‰¾åˆ°æˆ‘ä»¬éœ€è¦çš„å±æ€§
+					// æ˜¯åœ¨èŠ‚ç‚¹æƒ…å†µä¸‹ï¼Œä¿å­˜åæ ‡åˆ°pdis
 					if ((*it).atributs[i].first == "lat") {
 						lat = stod((*it).atributs[i].second);
 					}
@@ -65,11 +76,11 @@ void MapaSolucio::parsejaXmlElements(std::vector<XmlElement>& xmlElements) {
 					c.lon = lon;
 				}
 				for (int i = 0; i < (*it).fills.size(); i++) {
-					// µü´úÆÀ¹ÀËùÓĞ×÷Îª±êÇ©µÄ×Ó²¿
+					// è¿­ä»£è¯„ä¼°æ‰€æœ‰ä½œä¸ºæ ‡ç­¾çš„å­éƒ¨
 					if ((*it).fills[i].first == "tag") {
-						// ´æ´¢Õâ¸ö±êÇ©µÄÖµ
+						// å­˜å‚¨è¿™ä¸ªæ ‡ç­¾çš„å€¼
 						std::pair<std::string, std::string> valorTag = Util::kvDeTag((*it).fills[i].second);
-						// ¼ì²éËüÊÇ·ñÊÇÎÒÃÇÕıÔÚÑ°ÕÒµÄ±êÇ©
+						// æ£€æŸ¥å®ƒæ˜¯å¦æ˜¯æˆ‘ä»¬æ­£åœ¨å¯»æ‰¾çš„æ ‡ç­¾
 						if (valorTag.first == "name") {
 							name = valorTag.second;
 						}
@@ -92,6 +103,9 @@ void MapaSolucio::parsejaXmlElements(std::vector<XmlElement>& xmlElements) {
 					pdiR->setWheelChair(wheelchair);
 					m_pdis.push_back(pdiR);
 				}
+				else {
+					delete pdiR;
+				}
 
 				break;
 			}
@@ -106,8 +120,8 @@ void MapaSolucio::parsejaXmlElements(std::vector<XmlElement>& xmlElements) {
 				string wheelchair;
 				string opening_hours;
 				for (int i = 0; i < (*it).atributs.size(); i++) {
-					// ÎÒÃÇµü´úÖ±µ½ÕÒµ½ÎÒÃÇĞèÒªµÄÊôĞÔ
-					// ÊÇÔÚ½ÚµãÇé¿öÏÂ£¬±£´æ×ø±êµ½pdis
+					// æˆ‘ä»¬è¿­ä»£ç›´åˆ°æ‰¾åˆ°æˆ‘ä»¬éœ€è¦çš„å±æ€§
+					// æ˜¯åœ¨èŠ‚ç‚¹æƒ…å†µä¸‹ï¼Œä¿å­˜åæ ‡åˆ°pdis
 					if ((*it).atributs[i].first == "lat") {
 						lat = stod((*it).atributs[i].second);
 					}
@@ -118,12 +132,12 @@ void MapaSolucio::parsejaXmlElements(std::vector<XmlElement>& xmlElements) {
 					c.lon = lon;
 				}
 				for (int i = 0; i < (*it).fills.size(); i++) {
-					// µü´úÆÀ¹ÀËùÓĞ×÷Îª±êÇ©µÄ×Ó²¿
+					// è¿­ä»£è¯„ä¼°æ‰€æœ‰ä½œä¸ºæ ‡ç­¾çš„å­éƒ¨
 					if ((*it).fills[i].first == "tag") {
 						isNode = true;
-						// ´æ´¢Õâ¸ö±êÇ©µÄÖµ
+						// å­˜å‚¨è¿™ä¸ªæ ‡ç­¾çš„å€¼
 						std::pair<std::string, std::string> valorTag = Util::kvDeTag((*it).fills[i].second);
-						// ¼ì²éËüÊÇ·ñÊÇÎÒÃÇÕıÔÚÑ°ÕÒµÄ±êÇ©
+						// æ£€æŸ¥å®ƒæ˜¯å¦æ˜¯æˆ‘ä»¬æ­£åœ¨å¯»æ‰¾çš„æ ‡ç­¾
 						if (valorTag.first == "name") {
 							name = valorTag.second;
 						}
@@ -148,6 +162,12 @@ void MapaSolucio::parsejaXmlElements(std::vector<XmlElement>& xmlElements) {
 						pdiC->setShop(shop);
 						m_pdis.push_back(pdiC);
 					}
+					else {
+						delete pdiC;
+					}
+				}
+				else {
+					delete pdiC;
 				}
 				break;
 			}
@@ -156,8 +176,8 @@ void MapaSolucio::parsejaXmlElements(std::vector<XmlElement>& xmlElements) {
 				Coordinate c;
 				string id;
 				for (int i = 0; i < (*it).atributs.size(); i++) {
-					// ÎÒÃÇµü´úÖ±µ½ÕÒµ½ÎÒÃÇĞèÒªµÄÊôĞÔ
-					// ÊÇÔÚ½ÚµãÇé¿öÏÂ£¬±£´æ×ø±êµ½pdis
+					// æˆ‘ä»¬è¿­ä»£ç›´åˆ°æ‰¾åˆ°æˆ‘ä»¬éœ€è¦çš„å±æ€§
+					// æ˜¯åœ¨èŠ‚ç‚¹æƒ…å†µä¸‹ï¼Œä¿å­˜åæ ‡åˆ°pdis
 					if ((*it).atributs[i].first == "id") {
 						id = (*it).atributs[i].second;
 					}
@@ -193,7 +213,7 @@ void MapaSolucio::parsejaXmlElements(std::vector<XmlElement>& xmlElements) {
 			cs = new CamiSolucio;
 			vector<Coordinate> resultat;
 			for (int i = 0; i < (*it).fills.size(); i++) {
-				// µü´úÆÀ¹ÀËùÓĞ×÷Îª±êÇ©µÄ×Ó²¿
+				// è¿­ä»£è¯„ä¼°æ‰€æœ‰ä½œä¸ºæ ‡ç­¾çš„å­éƒ¨
 
 				if ((*it).fills[i].first == "nd") {
 					for (vector<pair<string, Coordinate>>::iterator ite = refs.begin(); ite != refs.end(); ite++) {
@@ -206,7 +226,7 @@ void MapaSolucio::parsejaXmlElements(std::vector<XmlElement>& xmlElements) {
 					}
 				}
 				if ((*it).fills[i].first == "tag") {
-					// ´æ´¢Õâ¸ö±êÇ©µÄÖµ
+					// å­˜å‚¨è¿™ä¸ªæ ‡ç­¾çš„å€¼
 					std::pair<std::string, std::string> valorTag =
 						Util::kvDeTag((*it).fills[i].second);
 
@@ -222,7 +242,9 @@ void MapaSolucio::parsejaXmlElements(std::vector<XmlElement>& xmlElements) {
 				m_camins.push_back(cs);
 
 			}
+			else {
+				delete cs;
+			}
 		}
 	}
 }
-

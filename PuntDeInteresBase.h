@@ -14,6 +14,7 @@ class PuntDeInteresBase {
 	public:		
 		PuntDeInteresBase();
 		PuntDeInteresBase(Coordinate coord, string name);
+		virtual ~PuntDeInteresBase() {}
 
 		void setCoord(const Coordinate coord);
 		void setName(const string name) { m_name = name; }

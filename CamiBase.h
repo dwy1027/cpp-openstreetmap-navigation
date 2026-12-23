@@ -5,6 +5,7 @@
 
 class CamiBase {
 public:
+	virtual ~CamiBase() {}
 	virtual std::vector<Coordinate> getCamiCoords() = 0;
 	virtual void addCoord(const Coordinate coord) = 0;
 
